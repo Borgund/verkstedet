@@ -1,0 +1,12 @@
+---
+description: Pakker ned julestatuslinjen og henter frem den du hadde før.
+disable-model-invocation: true
+---
+
+Run this exact command with the Bash tool:
+
+node "${CLAUDE_PLUGIN_ROOT}/scripts/statusline-setup.mjs" uninstall "${CLAUDE_PLUGIN_ROOT}" "${CLAUDE_PLUGIN_DATA}"
+
+Then tell the user in one or two sentences, in Norwegian, what happened, based on the
+script's output. Never edit settings.json yourself. If the command fails, show the
+error and stop.

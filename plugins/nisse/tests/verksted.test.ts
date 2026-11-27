@@ -1,0 +1,70 @@
+import { expect, test } from 'claude-code/testing'
+
+// What Claude Code passes to a ui.render hook for our pane
+const PANE = {
+  plugin: 'nisse',
+  component: 'Pane',
+  requestId: 'verksted',
+  viewport: { columns: 100, rows: 30 },
+  props: {
+    title: 'Verkstedet',
+    isFocused: true,
+    bodyColumns: 60,
+    placement: 'inline',
+    scroll: { offset: 0, bodyRows: 10 },
+    view: {},
+  },
+} as const
+
+// Stub $.store with a Map, so the test can read what the mod saved
+function stubStore(on: any) {
+  const saved = new Map<string, any>()
+  on('store.get', ($: any, e: any) => ({ value: saved.get(e.key) }))
+  on('store.set', ($: any, e: any) => {
+    saved.set(e.key, e.value)
+    return { value: undefined }
+  })
+  return saved
+}
+
+test('the I dag tab shows the countdown and the stats', async ($, on) => {
+  stubStore(on)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /julaften|Julaften|God jul/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Runder med Claude/ })).toBeDefined()
+})
+
+test('a wish can be added, fulfilled and deleted', async ($, on) => {
+  const saved = stubStore(on)
+  const prompts: string[] = []
+  on('ui.close', () => ({ value: undefined }))
+  on('prompt.submit', ($: any, e: any) => {
+    prompts.push(e.text)
+    return { text: e.text }
+  })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-onskeliste' })
+
+  // Add a wish
+  await ui.input({ key: 'nytt-onske', text: 'skriv tester for houses.js' })
+  const [wish] = saved.get('wishes')
+  expect(wish).toMatchObject({ text: 'skriv tester for houses.js', sent: false })
+
+  // Fulfil it: marked as sent, and sent to Claude as a prompt
+  await ui.press({ key: `oppfyll-${wish.id}` })
+  expect(saved.get('wishes')[0].sent).toBe(true)
+  expect(prompts).toEqual(['Oppfyll dette ønsket fra ønskelisten: skriv tester for houses.js'])
+
+  // Delete it
+  await ui.press({ key: `slett-${wish.id}` })
+  expect(saved.get('wishes')).toEqual([])
+})
+
+test('an empty wish is ignored', async ($, on) => {
+  const saved = stubStore(on)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-onskeliste' })
+  await ui.input({ key: 'nytt-onske', text: '   ' })
+  expect(saved.get('wishes')).toBeUndefined()
+})

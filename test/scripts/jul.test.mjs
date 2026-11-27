@@ -1,0 +1,36 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { christmasGreeting, countdownLabel, daysUntilChristmasEve } from '../../plugins/nisse/scripts/lib/jul.mjs'
+
+const day = (iso) => new Date(`${iso}T12:00:00`)
+
+test('counts the days until Christmas Eve', () => {
+  assert.equal(daysUntilChristmasEve(day('2026-11-26')), 28)
+  assert.equal(daysUntilChristmasEve(day('2026-12-13')), 11)
+  assert.equal(daysUntilChristmasEve(day('2026-12-24')), 0)
+})
+
+test('rolls over to next year after Christmas', () => {
+  assert.equal(daysUntilChristmasEve(day('2026-12-25')), 364)
+  assert.equal(daysUntilChristmasEve(day('2027-01-01')), 357)
+})
+
+test('is not fooled by daylight saving time', () => {
+  // Summer time starts in Norway on March 29, 2026
+  assert.equal(
+    daysUntilChristmasEve(day('2026-03-30')),
+    daysUntilChristmasEve(day('2026-03-29')) - 1,
+  )
+})
+
+test('has special labels for the last days', () => {
+  assert.equal(countdownLabel(day('2026-12-13')), '🎄 11 dager til julaften')
+  assert.equal(countdownLabel(day('2026-12-23')), '🎄 Lillejulaften!')
+  assert.equal(countdownLabel(day('2026-12-24')), '🎁 Julaften!')
+  assert.equal(countdownLabel(day('2026-12-26')), '🎄 God jul!')
+})
+
+test('greets with the countdown', () => {
+  assert.match(christmasGreeting(day('2026-12-13')), /11 dager til julaften/)
+  assert.match(christmasGreeting(day('2026-12-23')), /Lillejulaften/)
+})

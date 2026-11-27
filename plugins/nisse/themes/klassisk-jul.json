@@ -1,0 +1,28 @@
+{
+  "name": "Klassisk jul",
+  "base": "dark",
+  "overrides": {
+    "claude": "#F4C542",
+    "claudeShimmer": "#FFE38A",
+
+    "promptBorder": "#C8102E",
+    "promptBorderShimmer": "#E8475F",
+
+    "permission": "#1F8A4C",
+    "permissionShimmer": "#5CC97B",
+    "suggestion": "#E8C872",
+
+    "success": "#2E9E4F",
+    "error": "#FF6B35",
+    "warning": "#FFB347",
+
+    "planMode": "#8FD3FF",
+
+    "diffAdded": "#12391F",
+    "diffAddedWord": "#1E5C32",
+    "diffRemoved": "#4A1219",
+    "diffRemovedWord": "#7A1E2A",
+
+    "userMessageBackground": "#1A2E22"
+  }
+}

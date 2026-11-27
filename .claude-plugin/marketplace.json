@@ -1,0 +1,13 @@
+{
+  "name": "verkstedet",
+  "description": "Nissens verksted: julepynt og småhjelpere for Claude Code",
+  "owner": {
+    "name": "Adrian"
+  },
+  "plugins": [
+    {
+      "name": "nisse",
+      "source": "./plugins/nisse"
+    }
+  ]
+}
