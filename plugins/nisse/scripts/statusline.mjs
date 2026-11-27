@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { countdownLabel } from './lib/jul.mjs'
+import { snowfall } from './lib/snow.mjs'
 
 const DIM = '\x1b[2m'
 const WHITE = '\x1b[97m'
@@ -22,17 +23,15 @@ function visibleWidth(text) {
   return width
 }
 
-// A strip of snow that drifts one column per second.
-// Each column's flake is decided by a hash of (column + time), so the pattern scrolls.
-function snowfall(width, tick) {
-  let sky = ''
-  for (let i = 0; i < width; i++) {
-    const n = (Math.imul(i + tick, 2654435761) >>> 16) % 100
-    if (n < 4) sky += `${WHITE}❄${RESET}`
-    else if (n < 9) sky += `${DIM}·${RESET}`
-    else sky += ' '
-  }
-  return sky
+// Render a snowfall() strip in colour, one drifting column per second.
+function renderSky(width, tick) {
+  return snowfall(width, tick)
+    .map((state) => {
+      if (state === 'flake') return `${WHITE}❄${RESET}`
+      if (state === 'dot') return `${DIM}·${RESET}`
+      return ' '
+    })
+    .join('')
 }
 
 // git is too slow to run every second, so cache the branch for 5 seconds per session
@@ -74,7 +73,7 @@ try {
 
   const label = countdownLabel()
   const skyWidth = Math.max(0, Math.min(columns - visibleWidth(label) - 6, 60))
-  const sky = `${label}  ${snowfall(skyWidth, tick)}`
+  const sky = `${label}  ${renderSky(skyWidth, tick)}`
 
   const dir = input.workspace?.current_dir ?? input.cwd ?? process.cwd()
   const branch = gitBranch(dir, input.session_id ?? 'test')

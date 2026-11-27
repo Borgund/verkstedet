@@ -1,6 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { christmasGreeting, countdownLabel, daysUntilChristmasEve } from '../../plugins/nisse/scripts/lib/jul.mjs'
+import {
+  adventCandlesLit,
+  christmasGreeting,
+  countdownLabel,
+  daysUntilChristmasEve,
+} from '../../plugins/nisse/scripts/lib/jul.mjs'
 
 const day = (iso) => new Date(`${iso}T12:00:00`)
 
@@ -33,4 +38,12 @@ test('has special labels for the last days', () => {
 test('greets with the countdown', () => {
   assert.match(christmasGreeting(day('2026-12-13')), /11 dager til julaften/)
   assert.match(christmasGreeting(day('2026-12-23')), /Lillejulaften/)
+})
+
+test('lights one advent candle per Sunday, then four from Christmas Eve on', () => {
+  assert.equal(adventCandlesLit(day('2026-11-28')), 0)
+  assert.equal(adventCandlesLit(day('2026-11-29')), 1)
+  assert.equal(adventCandlesLit(day('2026-12-13')), 3)
+  assert.equal(adventCandlesLit(day('2026-12-20')), 4)
+  assert.equal(adventCandlesLit(day('2026-12-24')), 4)
 })

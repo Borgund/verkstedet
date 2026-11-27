@@ -32,6 +32,16 @@ test('the I dag tab shows the countdown and the stats', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /julaften|Julaften|God jul/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Runder med Claude/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Ingen gaver ennå' })).toBeDefined()
+})
+
+test('the gift pile caps at 10 and counts the rest as +N', async ($, on) => {
+  stubStore(on)
+  on('tool.call', () => ({ result: 'ok' }))
+  for (let i = 0; i < 12; i++) await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /^🎁{10} \+2$/u })).toBeDefined()
 })
 
 test('a wish can be added, fulfilled and deleted', async ($, on) => {
@@ -45,16 +55,19 @@ test('a wish can be added, fulfilled and deleted', async ($, on) => {
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-onskeliste' })
+  expect(await ui.find({ type: 'Text', text: 'Kjære nissen, jeg ønsker meg:' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Nissen venter på ønskene dine.' })).toBeDefined()
 
   // Add a wish
   await ui.input({ key: 'nytt-onske', text: 'skriv tester for houses.js' })
   const [wish] = saved.get('wishes')
   expect(wish).toMatchObject({ text: 'skriv tester for houses.js', sent: false })
 
-  // Fulfil it: marked as sent, and sent to Claude as a prompt
+  // Fulfil it: marked as sent (📬, not 📮 Send any more), and sent to Claude as a prompt
   await ui.press({ key: `oppfyll-${wish.id}` })
   expect(saved.get('wishes')[0].sent).toBe(true)
   expect(prompts).toEqual(['Oppfyll dette ønsket fra ønskelisten: skriv tester for houses.js'])
+  expect(await ui.find({ type: 'Text', text: '📬' })).toBeDefined()
 
   // Delete it
   await ui.press({ key: `slett-${wish.id}` })

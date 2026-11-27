@@ -33,6 +33,7 @@ function copyFiles() {
   mkdirSync(join(installDir, 'lib'), { recursive: true })
   cpSync(join(pluginRoot, 'scripts', 'statusline.mjs'), join(installDir, 'statusline.mjs'))
   cpSync(join(pluginRoot, 'scripts', 'lib', 'jul.mjs'), join(installDir, 'lib', 'jul.mjs'))
+  cpSync(join(pluginRoot, 'scripts', 'lib', 'snow.mjs'), join(installDir, 'lib', 'snow.mjs'))
 }
 
 function install() {

@@ -1,5 +1,5 @@
 ---
-name: rampenissen
+name: rampenisse
 description: Rampenissen er på besøk. Vanlige svar, men med en rampete julehilsen til slutt.
 keep-coding-instructions: true
 ---

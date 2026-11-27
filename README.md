@@ -14,19 +14,23 @@ Claude Code ready for a Norwegian Christmas. All user-facing text is in Norwegia
 
 Requires Claude Code v2.1.287 or later (for mods) and Node.js 20 or later.
 
+Already installed and want the latest? `/plugin` → Installed → Update now, or run
+`claude plugin update nisse@verkstedet`. This marketplace doesn't auto-update, so that's
+a manual step each time there's a new release.
+
 ## What's inside
 
 | Feature | What it does | How to use it |
 | --- | --- | --- |
 | Theme | "Klassisk jul": red, green and gold | `/theme` → Klassisk jul |
-| Output style | Rampenissen adds one cheeky Norwegian line to each reply | `/output-style` → nisse:rampenissen |
+| Output style | Rampenissen adds one cheeky Norwegian line to each reply | `/output-style` → nisse:rampenisse |
 | Julevask | Room-by-room cleanup report, then cleans only what you pick | `/nisse:julevask [folder]` |
 | Greeting | Countdown to Christmas Eve when a session starts | Automatic |
-| Sound | A soft bell and "Ho ho ho" when Claude needs you (macOS) | Automatic |
+| Sound | A soft bell and "Ho ho ho" when Claude needs you (macOS) | On by default, mute with `/nisse:lyd av`, unmute with `/nisse:lyd` |
 | Status line | Countdown, drifting snow, folder, branch and context as cookies | `/nisse:pynt`, remove with `/nisse:pynt-av` |
 | Spinner | Festive verbs and a gift counter for tool calls | Automatic |
 | Toast | Summary when a long turn finishes | Automatic |
-| Workshop pane | Session stats and a wish list you can send to Claude | `/nisse:verksted` |
+| Workshop pane | Chasing lights, Advent candles, a gift pile, session stats and a wish list you can send to Claude | `/nisse:verksted` |
 
 Christmas Eve (December 24) is the big day, as it should be.
 

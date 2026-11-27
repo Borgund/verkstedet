@@ -74,6 +74,7 @@ test('install copies the script to the data folder', () => {
   box.run('install')
   assert.ok(existsSync(join(box.data, 'statusline', 'statusline.mjs')))
   assert.ok(existsSync(join(box.data, 'statusline', 'lib', 'jul.mjs')))
+  assert.ok(existsSync(join(box.data, 'statusline', 'lib', 'snow.mjs')))
 })
 
 test('a broken settings.json is never overwritten', () => {

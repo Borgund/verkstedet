@@ -1,8 +1,13 @@
-// Today's date. Set NISSE_DATE=2026-12-13 to pretend it's another day (handy for screenshots).
-// Mods run without Node's `process` global, so this also has to work for register.js importing it.
-export function today() {
-  const override = typeof process === 'undefined' ? undefined : process.env.NISSE_DATE
+// An optional YYYY-MM-DD override becomes that day at noon; otherwise, right now.
+// Shared so a Node script's process.env.NISSE_DATE and a mod's $.env.get('NISSE_DATE')
+// (the mod has no `process` to read directly) land on the same date.
+export function resolveDate(override) {
   return override ? new Date(`${override}T12:00:00`) : new Date()
+}
+
+// Today's date. Set NISSE_DATE=2026-12-13 to pretend it's another day (handy for screenshots).
+export function today() {
+  return resolveDate(typeof process === 'undefined' ? undefined : process.env.NISSE_DATE)
 }
 
 // Whole days until Christmas Eve (Dec 24), using local dates to avoid DST surprises.
@@ -12,6 +17,45 @@ export function daysUntilChristmasEve(now = today()) {
   let eve = Date.UTC(year, 11, 24)
   if (todayUtc > eve) eve = Date.UTC(year + 1, 11, 24)
   return Math.round((eve - todayUtc) / 86_400_000)
+}
+
+const MONTHS = [
+  'januar', 'februar', 'mars', 'april', 'mai', 'juni',
+  'juli', 'august', 'september', 'oktober', 'november', 'desember',
+]
+
+// UTC timestamp of the first Sunday of Advent: the fourth Sunday before Dec 25,
+// counting back three weeks from the Sunday on or before Dec 24.
+function firstAdventSunday(year) {
+  const christmasDay = Date.UTC(year, 11, 25)
+  const christmasDow = new Date(christmasDay).getUTCDay()
+  const fourthSunday = christmasDay - (christmasDow === 0 ? 7 : christmasDow) * 86_400_000
+  return fourthSunday - 3 * 7 * 86_400_000
+}
+
+// How many Advent candles are lit, 0-4. Dec 24 through the rest of December is
+// always 4, so Christmas week never depends on which weekday the Sundays fell on.
+export function adventCandlesLit(now = today()) {
+  const month = now.getMonth()
+  const day = now.getDate()
+  if (month === 11 && day >= 24) return 4
+
+  const todayUtc = Date.UTC(now.getFullYear(), month, day)
+  const firstSunday = firstAdventSunday(now.getFullYear())
+  let lit = 0
+  for (let i = 0; i < 4; i++) {
+    if (todayUtc >= firstSunday + i * 7 * 86_400_000) lit = i + 1
+  }
+  return lit
+}
+
+// Text for the "I dag" tab: which Advent Sunday we're on, or when the first one is
+export function adventLabel(now = today()) {
+  const lit = adventCandlesLit(now)
+  if (lit > 0) return `${lit}. søndag i advent`
+
+  const firstSunday = new Date(firstAdventSunday(now.getFullYear()))
+  return `Advent starter søndag ${firstSunday.getUTCDate()}. ${MONTHS[firstSunday.getUTCMonth()]}`
 }
 
 // Greeting shown when a session starts

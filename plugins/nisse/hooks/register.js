@@ -1,4 +1,8 @@
-import { countdownLabel } from '../scripts/lib/jul.mjs'
+import { adventCandlesLit, adventLabel, countdownLabel, resolveDate } from '../scripts/lib/jul.mjs'
+import { snowfall } from '../scripts/lib/snow.mjs'
+
+// Red, green, gold - the theme's own colours, repeating like a string of lights
+const LIGHT_COLORS = ['promptBorder', 'success', 'claude']
 
 // Festive spinner words, one picked at random per turn
 export const WORDS = [
@@ -64,9 +68,64 @@ function statRow(Box, Text, label, value) {
     columnGap: 1,
     children: [
       Text({ dimColor: true, children: [label] }),
-      Text({ bold: true, children: [value] }),
+      Text({ weight: 'semibold', children: [value] }),
     ],
   })
+}
+
+// Up to 10 gifts in a row, then "+N" for the rest. Used by the gift pile below
+// the session stats - a decoration, the real count is in the stats themselves.
+function giftPileText(n) {
+  if (n === 0) return null
+  const shown = Math.min(n, 10)
+  const extra = n - shown
+  return '🎁'.repeat(shown) + (extra > 0 ? ` +${extra}` : '')
+}
+
+// A row of ● as wide as the pane, cycling red/green/gold. The pattern shifts by
+// one position per gift, so the lights "chase" while Claude works.
+function lightString(Box, Text, width, offset) {
+  return Box({
+    flexDirection: 'row',
+    children: Array.from({ length: Math.max(0, width) }, (_, i) =>
+      Text({ color: LIGHT_COLORS[(i + offset) % LIGHT_COLORS.length], children: ['●'] }),
+    ),
+  })
+}
+
+// Drifting snow, dimmed, along the bottom of the pane. Driven by the gift
+// count rather than the clock, so it moves only while the pane is redrawing.
+function snowRow(Text, width, tick) {
+  const line = snowfall(Math.max(0, width), tick)
+    .map((state) => (state === 'flake' ? '❄' : state === 'dot' ? '·' : ' '))
+    .join('')
+  return Text({ dimColor: true, children: [line] })
+}
+
+// The four Advent candles, lit so far, plus which Sunday we're on
+function adventRow(Box, Text, now) {
+  const lit = adventCandlesLit(now)
+  return Box({
+    flexDirection: 'row',
+    columnGap: 1,
+    children: [
+      ...Array.from({ length: 4 }, (_, i) =>
+        Text({ dimColor: i >= lit, children: [i < lit ? '🕯️' : '·'] }),
+      ),
+      Text({ children: [' '] }),
+      Text({ dimColor: true, children: [adventLabel(now)] }),
+    ],
+  })
+}
+
+// NISSE_DATE isn't readable via `process` inside the mod sandbox, but $.env.get is.
+// The test harness doesn't implement $.env yet, so this falls back to the real date there.
+async function nisseNow($) {
+  try {
+    return resolveDate(await $.env.get('NISSE_DATE'))
+  } catch {
+    return new Date()
+  }
 }
 
 // Change the saved wish list safely. Reads the store fresh first, because
@@ -130,7 +189,7 @@ export function register(on) {
 
   // /nisse:verksted opens the pane
   on('command.run', { command: 'verksted' }, async ($) => {
-    await $.ui.open({ id: PANE, title: 'Verkstedet', focus: true, closeOnEscape: true })
+    await $.ui.open({ id: PANE, title: '🎅 Verkstedet', focus: true, closeOnEscape: true })
     // Print nothing in the transcript
     return {}
   })
@@ -148,32 +207,51 @@ export function register(on) {
 
     const { Box, Text, Button, Input } = $.ui.resolve(e)
     const redraw = () => $.ui.invalidate('ui.render')
+    const now = await nisseNow($)
 
-    // There's no tabs element, so each tab is a plain button
-    const tabButton = (name, label, hotkey) =>
-      Button({
+    // There's no tabs element, so each tab is a plain button. Button itself has
+    // no color/weight props, so the active tab's gold+bold comes from wrapping
+    // the label in a styled Text instead of using Button's own `label`.
+    const tabButton = (name, label, hotkey) => {
+      const active = tab === name
+      return Button({
         key: `tab-${name}`,
-        label,
         hotkey,
         plain: true,
-        dimColor: tab !== name,
+        children: [
+          Text({
+            color: active ? 'claude' : undefined,
+            weight: active ? 'semibold' : undefined,
+            dimColor: !active,
+            children: [label],
+          }),
+        ],
         onPress: () => {
           tab = name
           redraw()
         },
       })
+    }
+
+    const giftPile = giftPileText(totalGifts)
 
     const today = [
-      Text({ bold: true, color: 'claude', children: [countdownLabel()] }),
+      Text({ weight: 'semibold', color: 'claude', children: [countdownLabel(now)] }),
+      adventRow(Box, Text, now),
       Text({ children: [' '] }),
       statRow(Box, Text, '🎁 Gaver pakket denne økten:', String(totalGifts)),
       statRow(Box, Text, '🔁 Runder med Claude:', String(turns)),
       statRow(Box, Text, '⏱️  Lengste runde:', turns > 0 ? formatDuration(longestTurn) : '-'),
+      giftPile === null
+        ? Text({ dimColor: true, children: ['Ingen gaver ennå'] })
+        : Text({ children: [giftPile] }),
     ]
 
     const sentCount = wishes.filter((wish) => wish.sent).length
 
     const wishlist = [
+      Text({ weight: 'semibold', children: ['Kjære nissen, jeg ønsker meg:'] }),
+      Text({ children: [' '] }),
       Input({
         key: 'nytt-onske',
         label: 'Ønske',
@@ -192,7 +270,7 @@ export function register(on) {
       Text({ children: [' '] }),
 
       wishes.length === 0
-        ? Text({ dimColor: true, children: ['Ønskelisten er tom. Hva ønsker du deg?'] })
+        ? Text({ dimColor: true, children: ['Nissen venter på ønskene dine.'] })
         : Text({
             dimColor: true,
             children: [`${wishes.length} ønsker, ${sentCount} sendt til nissen`],
@@ -206,10 +284,10 @@ export function register(on) {
           columnGap: 1,
           children: [
             wish.sent
-              ? Text({ color: 'success', children: ['✓'] })
+              ? Text({ color: 'success', children: ['📬'] })
               : Button({
                   key: `oppfyll-${wish.id}`,
-                  label: '🎁 Oppfyll',
+                  label: '📮 Send',
                   onPress: async () => {
                     await updateWishes($, (list) =>
                       list.map((w) => (w.id === wish.id ? { ...w, sent: true } : w)),
@@ -238,10 +316,16 @@ export function register(on) {
         Box({
           flexDirection: 'row',
           columnGap: 3,
-          children: [tabButton('idag', 'I dag', '1'), tabButton('onskeliste', 'Ønskeliste', '2')],
+          children: [
+            tabButton('idag', '🎄 I dag', '1'),
+            tabButton('onskeliste', '📜 Ønskeliste', '2'),
+          ],
         }),
+        lightString(Box, Text, e.props.bodyColumns, totalGifts),
         Text({ children: [' '] }),
         ...(tab === 'idag' ? today : wishlist),
+        Text({ children: [' '] }),
+        snowRow(Text, e.props.bodyColumns, totalGifts),
       ],
     })
   })

@@ -16,12 +16,13 @@ Norwegian Christmas blog post titled "Så gjør vi så når vi pynter vår Claud
 
 - `.claude-plugin/marketplace.json`: the `verkstedet` marketplace
 - `plugins/nisse/themes/klassisk-jul.json`: colour theme
-- `plugins/nisse/output-styles/rampenissen.md`: output style
+- `plugins/nisse/output-styles/rampenisse.md`: output style
 - `plugins/nisse/skills/julevask/`: `/nisse:julevask`, room-by-room cleanup
 - `plugins/nisse/skills/pynt/` and `pynt-av/`: install and remove the status line
+- `plugins/nisse/skills/lyd/`: `/nisse:lyd [av]` - turn the notification sound on or off
 - `plugins/nisse/hooks/hooks.json`: classic hooks (SessionStart, Notification) plus `modules`
 - `plugins/nisse/hooks/register.js`: the mod (spinner, toast, `/nisse:verksted` pane)
-- `plugins/nisse/scripts/`: Node scripts (date logic, hooks, status line, setup)
+- `plugins/nisse/scripts/`: Node scripts (date logic, snow, sound toggle, hooks, status line, setup)
 - `plugins/nisse/tests/`: mod tests - stay inside the plugin folder, see Notes below
 - `plugins/nisse/.claude-plugin/icon.png`: plugin directory listing icon
 - `scripts/make-icon.mjs`: builds the icon above, kept out of what installers get
@@ -51,10 +52,35 @@ empirical, not type-checked). Mods API things worth knowing:
   by an `agentId` the main turn doesn't have. `register.js` skips those, so a subagent running
   mid-turn can't reset the gift count, steal the spinner word, or toast on its own. This was a
   real bug, confirmed by spawning a real subagent and inspecting the raw events.
-- `jul.mjs`'s `process.env.NISSE_DATE` read is guarded with `typeof process === 'undefined'`,
-  because the mod runs it with no `process` global (no `node:fs` either - a hooks module can
+- `jul.mjs`'s `today()` guards `process.env.NISSE_DATE` with `typeof process === 'undefined'`,
+  because the mod runs with no `process` global at all (no `node:fs` either - a hooks module can
   only import its own files by relative path and `claude-code`). This was the actual cause of
-  3 failing `claude plugin test` cases.
+  3 failing `claude plugin test` cases early on. But that guard alone just makes the mod quietly
+  ignore `NISSE_DATE` instead of crashing - it never reads the real value there, since `process`
+  genuinely isn't present to read it from.
+- Mods *can* read env vars, through `$.env.get(name)` - confirmed working in a real `--plugin-dir`
+  session with `NISSE_DATE` set. `register.js`'s Pane hook calls it once per render and passes the
+  resulting date down to `countdownLabel()`/`adventCandlesLit()`/`adventLabel()` as `now`, instead
+  of relying on their `now = today()` default (which still only works for the Node scripts).
+  **`claude plugin test`'s harness doesn't implement `$.env` at all yet** - not even with an
+  `on('env.get', ...)` stub, it throws `$.env` is undefined - so this is wrapped in try/catch,
+  falling back to the real date there. That's a real gap: there's no way to write a mod test that
+  exercises the `NISSE_DATE` path, only to confirm (as the passing tests do) that its absence
+  doesn't break anything.
+- `${CLAUDE_PLUGIN_DATA}` expands inside a classic hook's `"command"` string in `hooks.json`, not
+  just inside a SKILL.md's Bash-invoked command - confirmed by passing it to `notify.mjs` for the
+  sound toggle. It is **not** set in the environment of a command run through the Bash tool itself.
+- `plugin.json` also supports a `userConfig` block (user-set options, read via `register(on,
+  options)`) as another way to pass a mod persistent configuration - not used here, since the
+  sound toggle's plain marker-file approach was simpler for a single on/off flag, but worth
+  knowing about for anything that needs a proper settings UI later.
+- A SKILL.md's `$ARGUMENTS`/`${ARGUMENTS}` is a literal text substitution done before the command
+  ever runs - confirmed with `disable-model-invocation: true` too, so a deterministic "run this
+  exact command" skill can still take an argument. It's substituted as empty text when none is
+  given, not left as a shell variable, so bash's own `${ARGUMENTS:-default}` fallback syntax does
+  *not* work - that whole token is matched and replaced outright, default and all, before bash
+  ever sees it. `/nisse:lyd [av]` handles "no argument" by having `sound-setup.mjs` itself treat
+  anything other than exactly `av` as "on", rather than relying on a shell default.
 - `$.prompt.submit` queues until the session is idle rather than interrupting or refusing;
   fine for the wishlist button as written, since the pane only opens between turns.
 - A gating hook (one that can decide a call's outcome, like `tool.call`) that throws without a
@@ -64,6 +90,11 @@ empirical, not type-checked). Mods API things worth knowing:
   `hooks/hooks.json` from `dir` and only runs `*.test.ts`/`*.test.tsx` found under that same
   `dir`. There's no flag to point it at a plugin and a separate test folder - confirmed by
   trying it. That's why `plugins/nisse/tests/` can't move out next to `test/scripts/`.
+- An already-installed user only gets a push's changes once `plugin.json`'s `version` is bumped
+  - Claude Code compares that field to decide whether an update exists, and this marketplace
+  has no auto-update configured. `claude plugin tag` (a `{name}--v{version}` git tag) is only
+  for other plugins declaring a semver range on this one - not needed just to ship an update.
+  **Bump the version before every push that should reach existing installs.**
 
 ## Expected julevask findings in demo/pepperkakebyen
 
