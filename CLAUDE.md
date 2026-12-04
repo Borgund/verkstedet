@@ -17,8 +17,8 @@ Norwegian Christmas blog post titled "Så gjør vi så når vi pynter vår Claud
 - `.claude-plugin/marketplace.json`: the `verkstedet` marketplace
 - `plugins/nisse/themes/klassisk-jul.json`: colour theme
 - `plugins/nisse/output-styles/rampenisse.md`: output style
-- `plugins/nisse/skills/julevask/`: `/nisse:julevask`, room-by-room cleanup
-- `plugins/nisse/skills/pynt/` and `pynt-av/`: install and remove the status line
+- `plugins/nisse/skills/vask/`: `/nisse:vask`, room-by-room julevask cleanup
+- `plugins/nisse/skills/pynt/`: `/nisse:pynt [av]` - install and remove the status line
 - `plugins/nisse/skills/lyd/`: `/nisse:lyd [av]` - turn the notification sound on or off
 - `plugins/nisse/hooks/hooks.json`: classic hooks (SessionStart, Notification) plus `modules`
 - `plugins/nisse/hooks/register.js`: the mod (spinner, toast, `/nisse:verksted` pane)

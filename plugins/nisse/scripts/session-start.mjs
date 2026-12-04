@@ -1,6 +1,7 @@
-import { cpSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { cpSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { christmasGreeting } from './lib/jul.mjs'
+import { STATUSLINE_FILES } from './lib/statusline-files.mjs'
 
 const root = process.env.CLAUDE_PLUGIN_ROOT
 const data = process.env.CLAUDE_PLUGIN_DATA
@@ -9,8 +10,11 @@ const installDir = data ? join(data, 'statusline') : null
 // If the status line is installed, refresh its copy from this plugin version
 if (root && installDir && existsSync(installDir)) {
   try {
-    cpSync(join(root, 'scripts', 'statusline.mjs'), join(installDir, 'statusline.mjs'))
-    cpSync(join(root, 'scripts', 'lib', 'jul.mjs'), join(installDir, 'lib', 'jul.mjs'))
+    for (const relPath of STATUSLINE_FILES) {
+      const dest = join(installDir, relPath)
+      mkdirSync(dirname(dest), { recursive: true })
+      cpSync(join(root, 'scripts', relPath), dest)
+    }
   } catch {}
 }
 

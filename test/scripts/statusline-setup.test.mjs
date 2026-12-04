@@ -32,46 +32,46 @@ function sandbox(settingsText) {
 
 test('install backs up the old status line, and uninstall restores it', () => {
   const box = sandbox(JSON.stringify({ model: 'opus', statusLine: OLD }))
-  box.run('install')
+  box.run('')
   assert.match(box.read().statusLine.command, /statusline\.mjs/)
   assert.equal(box.read().statusLine.refreshInterval, 1)
   assert.equal(box.read().model, 'opus')
 
-  box.run('uninstall')
+  box.run('av')
   assert.deepEqual(box.read().statusLine, OLD)
   assert.equal(box.read().model, 'opus')
 })
 
 test('installing twice keeps the original backup', () => {
   const box = sandbox(JSON.stringify({ statusLine: OLD }))
-  box.run('install')
-  box.run('install')
-  box.run('uninstall')
+  box.run('')
+  box.run('')
+  box.run('av')
   assert.deepEqual(box.read().statusLine, OLD)
 })
 
 test('uninstall removes the key when there was no status line before', () => {
   const box = sandbox(JSON.stringify({ model: 'opus' }))
-  box.run('install')
-  box.run('uninstall')
+  box.run('')
+  box.run('av')
   assert.equal('statusLine' in box.read(), false)
 })
 
 test('works when settings.json does not exist yet', () => {
   const box = sandbox()
-  box.run('install')
+  box.run('')
   assert.match(box.read().statusLine.command, /statusline\.mjs/)
 })
 
 test('uninstall leaves a status line that is not ours alone', () => {
   const box = sandbox(JSON.stringify({ statusLine: OLD }))
-  box.run('uninstall')
+  box.run('av')
   assert.deepEqual(box.read().statusLine, OLD)
 })
 
 test('install copies the script to the data folder', () => {
   const box = sandbox(JSON.stringify({}))
-  box.run('install')
+  box.run('')
   assert.ok(existsSync(join(box.data, 'statusline', 'statusline.mjs')))
   assert.ok(existsSync(join(box.data, 'statusline', 'lib', 'jul.mjs')))
   assert.ok(existsSync(join(box.data, 'statusline', 'lib', 'snow.mjs')))
@@ -80,6 +80,6 @@ test('install copies the script to the data folder', () => {
 test('a broken settings.json is never overwritten', () => {
   const broken = '{ "model": "opus", oops'
   const box = sandbox(broken)
-  assert.throws(() => box.run('install'))
+  assert.throws(() => box.run(''))
   assert.equal(box.raw(), broken)
 })

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   adventCandlesLit,
+  adventLabel,
   christmasGreeting,
   countdownLabel,
   daysUntilChristmasEve,
@@ -46,4 +47,11 @@ test('lights one advent candle per Sunday, then four from Christmas Eve on', () 
   assert.equal(adventCandlesLit(day('2026-12-13')), 3)
   assert.equal(adventCandlesLit(day('2026-12-20')), 4)
   assert.equal(adventCandlesLit(day('2026-12-24')), 4)
+})
+
+test('names which advent sunday it is, or a short date before the first one', () => {
+  assert.equal(adventLabel(day('2026-11-28')), 'Advent starter 29. nov.')
+  assert.equal(adventLabel(day('2026-11-29')), '1. søndag i advent')
+  assert.equal(adventLabel(day('2026-12-13')), '3. søndag i advent')
+  assert.equal(adventLabel(day('2026-12-24')), '4. søndag i advent')
 })

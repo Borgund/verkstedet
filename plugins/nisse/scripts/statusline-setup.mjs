@@ -1,11 +1,12 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { STATUSLINE_FILES } from './lib/statusline-files.mjs'
 
 const [action, pluginRoot, dataDir] = process.argv.slice(2)
 
 if (!pluginRoot || !dataDir) {
-  console.error('Bruk: statusline-setup.mjs <install|uninstall> <pluginRoot> <dataDir>')
+  console.error('Bruk: statusline-setup.mjs <av|""> <pluginRoot> <dataDir>')
   process.exit(1)
 }
 
@@ -28,12 +29,13 @@ function isOurs(statusLine) {
   return statusLine?.command === command
 }
 
-// Copy the script to the data folder, which survives plugin updates
+// Copy the files to the data folder, which survives plugin updates
 function copyFiles() {
-  mkdirSync(join(installDir, 'lib'), { recursive: true })
-  cpSync(join(pluginRoot, 'scripts', 'statusline.mjs'), join(installDir, 'statusline.mjs'))
-  cpSync(join(pluginRoot, 'scripts', 'lib', 'jul.mjs'), join(installDir, 'lib', 'jul.mjs'))
-  cpSync(join(pluginRoot, 'scripts', 'lib', 'snow.mjs'), join(installDir, 'lib', 'snow.mjs'))
+  for (const relPath of STATUSLINE_FILES) {
+    const dest = join(installDir, relPath)
+    mkdirSync(dirname(dest), { recursive: true })
+    cpSync(join(pluginRoot, 'scripts', relPath), dest)
+  }
 }
 
 function install() {
@@ -52,7 +54,7 @@ function install() {
 
   settings.statusLine = { type: 'command', command, refreshInterval: 1 }
   writeSettings(settings)
-  console.log('🎄 Julestatuslinjen er hengt opp. Kjør /nisse:pynt-av for å få tilbake den gamle.')
+  console.log('🎄 Julestatuslinjen er hengt opp. Kjør /nisse:pynt av for å få tilbake den gamle.')
 }
 
 function uninstall() {
@@ -82,12 +84,8 @@ function uninstall() {
 }
 
 try {
-  if (action === 'install') install()
-  else if (action === 'uninstall') uninstall()
-  else {
-    console.error('Ukjent handling. Bruk install eller uninstall.')
-    process.exit(1)
-  }
+  if (action === 'av') uninstall()
+  else install()
 } catch (error) {
   // If settings.json can't be parsed, nothing is written
   console.error(`Klarte ikke å oppdatere ${settingsPath}: ${error.message}`)

@@ -24,10 +24,10 @@ a manual step each time there's a new release.
 | --- | --- | --- |
 | Theme | "Klassisk jul": red, green and gold | `/theme` → Klassisk jul |
 | Output style | Rampenissen adds one cheeky Norwegian line to each reply | `/output-style` → nisse:rampenisse |
-| Julevask | Room-by-room cleanup report, then cleans only what you pick | `/nisse:julevask [folder]` |
+| Julevask | Room-by-room cleanup report, then cleans only what you pick | `/nisse:vask [folder]` |
 | Greeting | Countdown to Christmas Eve when a session starts | Automatic |
 | Sound | A soft bell and "Ho ho ho" when Claude needs you (macOS) | On by default, mute with `/nisse:lyd av`, unmute with `/nisse:lyd` |
-| Status line | Countdown, drifting snow, folder, branch and context as cookies | `/nisse:pynt`, remove with `/nisse:pynt-av` |
+| Status line | Countdown, drifting snow, folder, branch and context as cookies | `/nisse:pynt`, remove with `/nisse:pynt av` |
 | Spinner | Festive verbs and a gift counter for tool calls | Automatic |
 | Toast | Summary when a long turn finishes | Automatic |
 | Workshop pane | Chasing lights, Advent candles, a gift pile, session stats and a wish list you can send to Claude | `/nisse:verksted` |
@@ -40,7 +40,7 @@ Christmas Eve (December 24) is the big day, as it should be.
 
 **Output style** - set once, then one extra line at the end of every reply:
 
-![Setting the output style to nisse:rampenissen](screenshots/output-style-command.png)
+![Setting the output style to nisse:rampenisse](screenshots/output-style-command.png)
 ![A reply ending with a cheeky line about sweeping just the crumbs off the table](screenshots/rampenissen-output.png)
 
 **Julevask** - the report, room by room, then picking which to clean:

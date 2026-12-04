@@ -24,6 +24,11 @@ const MONTHS = [
   'juli', 'august', 'september', 'oktober', 'november', 'desember',
 ]
 
+const MONTHS_ABBR = [
+  'jan.', 'feb.', 'mars', 'april', 'mai', 'juni',
+  'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.',
+]
+
 // UTC timestamp of the first Sunday of Advent: the fourth Sunday before Dec 25,
 // counting back three weeks from the Sunday on or before Dec 24.
 function firstAdventSunday(year) {
@@ -55,7 +60,7 @@ export function adventLabel(now = today()) {
   if (lit > 0) return `${lit}. søndag i advent`
 
   const firstSunday = new Date(firstAdventSunday(now.getFullYear()))
-  return `Advent starter søndag ${firstSunday.getUTCDate()}. ${MONTHS[firstSunday.getUTCMonth()]}`
+  return `Advent starter ${firstSunday.getUTCDate()}. ${MONTHS_ABBR[firstSunday.getUTCMonth()]}`
 }
 
 // Greeting shown when a session starts
