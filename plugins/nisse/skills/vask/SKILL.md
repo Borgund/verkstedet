@@ -48,6 +48,8 @@ Write the report in Norwegian bokmål:
   "...og 7 til".
 - A clean room gets a single line: "Skinnende rent ✨"
 - Keep findings factual and neutral. No jokes about the code.
+- If Loftet (TODO/FIXME) has any findings, add one line, "Mine herrer! Hva med
+  leksene nu, da?", right before the final tip. Only once per report.
 - End with a tip: for a deeper clean of unused code and dependencies, try `knip`.
 
 ## Cleaning

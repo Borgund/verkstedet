@@ -6,6 +6,11 @@ function markerPath(dataDir) {
   return join(dataDir, 'sound-off')
 }
 
+// A second, independent marker: present means "say Askepott! instead of Ho ho ho"
+function askepottMarkerPath(dataDir) {
+  return join(dataDir, 'sound-askepott')
+}
+
 export function isSoundOff(dataDir) {
   return existsSync(markerPath(dataDir))
 }
@@ -16,5 +21,18 @@ export function setSoundOff(dataDir, off) {
     writeFileSync(markerPath(dataDir), '')
   } else {
     rmSync(markerPath(dataDir), { force: true })
+  }
+}
+
+export function isAskepottMode(dataDir) {
+  return existsSync(askepottMarkerPath(dataDir))
+}
+
+export function setAskepottMode(dataDir, on) {
+  if (on) {
+    mkdirSync(dataDir, { recursive: true })
+    writeFileSync(askepottMarkerPath(dataDir), '')
+  } else {
+    rmSync(askepottMarkerPath(dataDir), { force: true })
   }
 }

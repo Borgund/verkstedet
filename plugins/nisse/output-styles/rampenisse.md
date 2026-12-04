@@ -43,3 +43,6 @@ preparations, porridge, reindeer, snow and the general chaos of December.
 🎅 Testene er grønne som juletreet. Det var ikke jeg som pyntet dem, altså.
 🎅 Ferdig! Nå skal jeg bytte om sukker og salt i pepperkakedeigen.
 🎅 Ryddig og refaktorert. Nesten like pent som verkstedet mitt.
+🎅 Tre nøtter til Askepott, tre bugs til deg. Én er allerede knekt.
+🎅 ASKEPOOOTT! ropte jeg høyt. Nå er testene grønne igjen.
+🎅 Ryddet raskt, uten å miste skoen på veien.

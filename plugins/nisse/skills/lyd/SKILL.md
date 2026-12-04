@@ -1,6 +1,6 @@
 ---
-description: Skrur lyden og talen av eller på. Skriv "av" som argument for å skru den av.
-argument-hint: "[av]"
+description: Skrur lyden og talen av eller på. Skriv "av" for å skru den av, eller "askepott" for at Claude roper "Askepott!" i stedet for "Ho ho ho".
+argument-hint: "[av|askepott]"
 disable-model-invocation: true
 ---
 

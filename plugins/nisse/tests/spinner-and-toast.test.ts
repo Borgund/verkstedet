@@ -17,11 +17,13 @@ function stubTurns(on: any) {
   on('turn.complete', () => ({ text: '' }))
 }
 
-// Collect the text of every toast the mod shows
+// Collect the turn-completion toasts the mod shows. Nøtteskrinet's own "🌰" toasts
+// are a separate concern (tested in verksted.test.ts) and would otherwise leak in
+// here too, since totalGifts keeps growing across every test in this file.
 function collectToasts(on: any) {
   const toasts: string[] = []
   on('ui.toast', ($: any, e: any) => {
-    toasts.push(e.text)
+    if (e.text.startsWith('🎁')) toasts.push(e.text)
     return { value: undefined }
   })
   return toasts

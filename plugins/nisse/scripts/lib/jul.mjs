@@ -63,12 +63,19 @@ export function adventLabel(now = today()) {
   return `Advent starter ${firstSunday.getUTCDate()}. ${MONTHS_ABBR[firstSunday.getUTCMonth()]}`
 }
 
-// Greeting shown when a session starts
-export function christmasGreeting(now = today()) {
+// Greeting shown when a session starts. `hour` is always the real wall clock,
+// never NISSE_DATE's fixed noon, since only the film's actual time of day matters here.
+export function christmasGreeting(now = today(), hour = new Date().getHours()) {
   const month = now.getMonth()
   const day = now.getDate()
 
-  if (month === 11 && day === 24) return '🎁 God jul! Det er julaften i dag.'
+  if (month === 11 && day === 24) {
+    const filmNote =
+      hour >= 8 && hour < 11
+        ? ' Tre nøtter til Askepott pleier å gå på NRK1 klokka elleve.'
+        : ''
+    return `🎁 God jul! Det er julaften i dag.${filmNote}`
+  }
   if (month === 11 && day > 24) return '🎄 God jul! Nissen tar seg en velfortjent pause i verkstedet.'
 
   const days = daysUntilChristmasEve(now)

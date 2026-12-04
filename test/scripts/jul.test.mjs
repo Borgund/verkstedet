@@ -41,6 +41,14 @@ test('greets with the countdown', () => {
   assert.match(christmasGreeting(day('2026-12-23')), /Lillejulaften/)
 })
 
+test('mentions the film on Christmas Eve morning only, regardless of NISSE_DATE\'s fixed hour', () => {
+  assert.doesNotMatch(christmasGreeting(day('2026-12-24'), 7), /Askepott/)
+  assert.match(christmasGreeting(day('2026-12-24'), 8), /Tre nøtter til Askepott pleier å gå på NRK1 klokka elleve/)
+  assert.match(christmasGreeting(day('2026-12-24'), 10), /Askepott/)
+  assert.doesNotMatch(christmasGreeting(day('2026-12-24'), 11), /Askepott/)
+  assert.doesNotMatch(christmasGreeting(day('2026-12-13'), 9), /Askepott/)
+})
+
 test('lights one advent candle per Sunday, then four from Christmas Eve on', () => {
   assert.equal(adventCandlesLit(day('2026-11-28')), 0)
   assert.equal(adventCandlesLit(day('2026-11-29')), 1)

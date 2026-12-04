@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { NUT_NUMBER_WORDS, NUT_THRESHOLDS, NUTS } from '../hooks/register.js'
 
 // What Claude Code passes to a ui.render hook for our pane
 const PANE = {
@@ -80,4 +81,37 @@ test('an empty wish is ignored', async ($, on) => {
   await ui.press({ key: 'tab-onskeliste' })
   await ui.input({ key: 'nytt-onske', text: '   ' })
   expect(saved.get('wishes')).toBeUndefined()
+})
+
+test('nøtteskrinet (tab 3) shows no nuts cracked at zero gifts', async ($, on) => {
+  stubStore(on)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-notteskrinet' })
+
+  expect(await ui.find({ type: 'Text', text: 'Tre nøtter til Askepott:' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: `🌰 ${NUT_THRESHOLDS[0]} gaver igjen` })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Knekt/ })).toBeUndefined()
+})
+
+test('each nut cracks at its own threshold, with a toast', async ($, on) => {
+  stubStore(on)
+  on('tool.call', () => ({ result: 'ok' }))
+  const toasts: string[] = []
+  on('ui.toast', ($: any, e: any) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-notteskrinet' })
+
+  let packed = 0
+  for (const [i, threshold] of NUT_THRESHOLDS.entries()) {
+    for (; packed < threshold; packed++) {
+      await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+    }
+    expect(await ui.find({ type: 'Text', text: `🌰 Knekt: ${NUTS[i].garment}` })).toBeDefined()
+    expect(toasts[i]).toBe(`🌰 Nøtt nummer ${NUT_NUMBER_WORDS[i]} er knekt: ${NUTS[i].garment}!`)
+  }
+  expect(toasts.length).toBe(NUT_THRESHOLDS.length)
 })

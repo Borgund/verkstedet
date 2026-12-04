@@ -19,7 +19,37 @@ export const WORDS = [
   'Sorterer gavene',
   'Varmer gløggen',
   'Måker snø',
+  'Knekker nøtter',
+  'Leter etter skoen',
+  'Pusser jegerdrakten',
+  'Syr på ballkjolen',
 ]
+
+// Total gifts packed this session that crack each of the three Askepott nuts
+export const NUT_THRESHOLDS = [10, 25, 50]
+
+// What's inside each nut, in the film's order: a hunting outfit, a ball gown, a wedding dress
+export const NUTS = [
+  {
+    garment: 'jegerdrakten',
+    text: 'Den første nøtta blir til en jegerdrakt, passe for jakten i skogen.',
+  },
+  {
+    garment: 'ballkjolen',
+    text: 'Den andre nøtta blir til ballkjolen - den Askepott mister den ene skoen i, på ballet.',
+  },
+  {
+    garment: 'brudekjolen',
+    text: 'Den tredje nøtta blir til brudekjolen, helt til slutt.',
+  },
+]
+
+export const NUT_NUMBER_WORDS = ['én', 'to', 'tre']
+
+// How many of the three nuts are cracked at this gift total, 0-3
+function nutsCracked(total) {
+  return NUT_THRESHOLDS.filter((threshold) => total >= threshold).length
+}
 
 // true: the gift count starts over every turn. false: it keeps growing all session.
 const RESET_EACH_TURN = true
@@ -165,7 +195,13 @@ export function register(on) {
   on('tool.call', async ($, e, next) => {
     if (e.agentId !== undefined) return next(e)
     gifts += 1
+    const crackedBefore = nutsCracked(totalGifts)
     totalGifts += 1
+    const crackedAfter = nutsCracked(totalGifts)
+    if (crackedAfter > crackedBefore) {
+      const nut = NUTS[crackedAfter - 1]
+      $.ui.toast(`🌰 Nøtt nummer ${NUT_NUMBER_WORDS[crackedAfter - 1]} er knekt: ${nut.garment}!`)
+    }
     $.ui.invalidate('ui.render')
     return next(e)
   }).catch(async ($, e, next) => next(e))
@@ -247,6 +283,25 @@ export function register(on) {
         : Text({ children: [giftPile] }),
     ]
 
+    const nutteskrinet = [
+      Text({ weight: 'semibold', children: ['Tre nøtter til Askepott:'] }),
+      Text({ children: [' '] }),
+      ...NUT_THRESHOLDS.flatMap((threshold, i) => {
+        const nut = NUTS[i]
+        const cracked = totalGifts >= threshold
+        const row = cracked
+          ? Box({
+              flexDirection: 'column',
+              children: [
+                Text({ weight: 'semibold', children: [`🌰 Knekt: ${nut.garment}`] }),
+                Text({ dimColor: true, children: [nut.text] }),
+              ],
+            })
+          : Text({ dimColor: true, children: [`🌰 ${threshold - totalGifts} gaver igjen`] })
+        return [row, Text({ children: [' '] })]
+      }),
+    ]
+
     const sentCount = wishes.filter((wish) => wish.sent).length
 
     const wishlist = [
@@ -319,11 +374,12 @@ export function register(on) {
           children: [
             tabButton('idag', '🎄 I dag', '1'),
             tabButton('onskeliste', '📜 Ønskeliste', '2'),
+            tabButton('notteskrinet', '🌰 Nøtteskrinet', '3'),
           ],
         }),
         lightString(Box, Text, e.props.bodyColumns, totalGifts),
         Text({ children: [' '] }),
-        ...(tab === 'idag' ? today : wishlist),
+        ...(tab === 'idag' ? today : tab === 'onskeliste' ? wishlist : nutteskrinet),
         Text({ children: [' '] }),
         snowRow(Text, e.props.bodyColumns, totalGifts),
       ],

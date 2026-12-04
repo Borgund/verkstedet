@@ -21,7 +21,9 @@ Norwegian Christmas blog post titled "Så gjør vi så når vi pynter vår Claud
 - `plugins/nisse/skills/pynt/`: `/nisse:pynt [av]` - install and remove the status line
 - `plugins/nisse/skills/lyd/`: `/nisse:lyd [av]` - turn the notification sound on or off
 - `plugins/nisse/hooks/hooks.json`: classic hooks (SessionStart, Notification) plus `modules`
-- `plugins/nisse/hooks/register.js`: the mod (spinner, toast, `/nisse:verksted` pane)
+- `plugins/nisse/hooks/register.js`: the mod (spinner, toast, `/nisse:verksted` pane with
+  I dag/Ønskeliste/Nøtteskrinet tabs). `NUT_THRESHOLDS` (gift-count milestones) and `NUTS`
+  (the three Askepott garments) live here, same as `WORDS` does for the spinner.
 - `plugins/nisse/scripts/`: Node scripts (date logic, snow, sound toggle, hooks, status line, setup)
 - `plugins/nisse/tests/`: mod tests - stay inside the plugin folder, see Notes below
 - `plugins/nisse/.claude-plugin/icon.png`: plugin directory listing icon
@@ -79,8 +81,11 @@ empirical, not type-checked). Mods API things worth knowing:
   exact command" skill can still take an argument. It's substituted as empty text when none is
   given, not left as a shell variable, so bash's own `${ARGUMENTS:-default}` fallback syntax does
   *not* work - that whole token is matched and replaced outright, default and all, before bash
-  ever sees it. `/nisse:lyd [av]` handles "no argument" by having `sound-setup.mjs` itself treat
-  anything other than exactly `av` as "on", rather than relying on a shell default.
+  ever sees it. `/nisse:lyd [av|askepott]` handles "no argument" by having `sound-setup.mjs`
+  itself branch on the raw text (`av` off, `askepott` the Askepott voice, anything else - empty
+  text included - the normal voice), rather than relying on a shell default. The Askepott choice
+  is its own marker file in `CLAUDE_PLUGIN_DATA` (`sound-askepott`), independent of the `sound-off`
+  one, so muting and the voice choice don't clobber each other.
 - `$.prompt.submit` queues until the session is idle rather than interrupting or refusing;
   fine for the wishlist button as written, since the pane only opens between turns.
 - A gating hook (one that can decide a call's outcome, like `tool.call`) that throws without a
@@ -90,6 +95,10 @@ empirical, not type-checked). Mods API things worth knowing:
   `hooks/hooks.json` from `dir` and only runs `*.test.ts`/`*.test.tsx` found under that same
   `dir`. There's no flag to point it at a plugin and a separate test folder - confirmed by
   trying it. That's why `plugins/nisse/tests/` can't move out next to `test/scripts/`.
+- `christmasGreeting()`'s `hour` parameter is always the real wall clock (`new Date().getHours()`
+  by default), never derived from `now`/`NISSE_DATE` - the task that added the Christmas Eve film
+  note was explicit that `NISSE_DATE` should move the date but never the clock, so the two had to
+  be separate parameters instead of one Date doing both jobs.
 - An already-installed user only gets a push's changes once `plugin.json`'s `version` is bumped
   - Claude Code compares that field to decide whether an update exists, and this marketplace
   has no auto-update configured. `claude plugin tag` (a `{name}--v{version}` git tag) is only
